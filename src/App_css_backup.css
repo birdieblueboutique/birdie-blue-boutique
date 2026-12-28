@@ -1,0 +1,306 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #657b89;
+  background: #faf7ef;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.announcement {
+  background: #eecbd2;
+  color: #806b70;
+  text-align: center;
+  padding: 10px;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+}
+
+.header {
+  background: #fffdf8;
+  padding: 25px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+}
+
+.brand h1,
+footer h2 {
+  font-family: 'Playfair Display', serif;
+  color: #8baec5;
+  font-weight: 500;
+  margin: 0;
+}
+
+.brand p {
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin: 5px 0 0;
+}
+
+nav {
+  display: flex;
+  gap: 26px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  font-size: 13px;
+  color: #8a8580;
+  transition: color 0.2s;
+}
+
+nav a:hover {
+  color: #d59daa;
+}
+
+.hero {
+  min-height: 480px;
+  padding: 75px 10%;
+  background: #edf3f5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 50px;
+}
+
+.hero-content {
+  max-width: 540px;
+}
+
+.eyebrow,
+.section-heading span,
+.about span {
+  color: #c58e9a;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 600;
+}
+
+.hero h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(38px, 5vw, 58px);
+  line-height: 1.2;
+  font-weight: 500;
+  color: #739bb5;
+  margin: 20px 0;
+}
+
+.hero-content p {
+  line-height: 1.9;
+  font-size: 15px;
+  max-width: 440px;
+}
+
+.shop-button {
+  display: inline-block;
+  background: #e9c5ce;
+  color: #78636a;
+  padding: 15px 27px;
+  margin-top: 20px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  transition: background 0.2s;
+}
+
+.shop-button:hover {
+  background: #dfb2be;
+}
+
+.hero-art {
+  width: 300px;
+  height: 300px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #fffaf0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  color: #d7ad76;
+}
+
+.hero-art > span {
+  font-size: 35px;
+}
+
+.bird-illustration {
+  font-size: 105px;
+  margin: 5px;
+}
+
+.hero-art p {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  color: #8baec5;
+}
+
+.collections {
+  padding: 90px 8%;
+}
+
+.section-heading {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.section-heading h2,
+.about h2 {
+  font-family: 'Playfair Display', serif;
+  color: #82a7bd;
+  font-size: 38px;
+  font-weight: 500;
+  margin: 15px 0;
+}
+
+.section-heading p {
+  font-size: 14px;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.category-card {
+  min-height: 270px;
+  padding: 35px 25px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+}
+
+.category-card:hover {
+  transform: translateY(-5px);
+}
+
+.category-card.pink {
+  background: #f7e5e7;
+}
+
+.category-card.blue {
+  background: #e3edf2;
+}
+
+.category-card.yellow {
+  background: #f8f0d7;
+}
+
+.category-icon {
+  font-size: 42px;
+}
+
+.category-card h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 27px;
+  font-weight: 500;
+  color: #7899aa;
+  margin: 15px 0 5px;
+}
+
+.category-card p {
+  font-size: 13px;
+}
+
+.discover {
+  margin-top: 18px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #bd8994;
+}
+
+.about {
+  background: #f7e9e8;
+  text-align: center;
+  padding: 85px 20px;
+}
+
+.about h2 {
+  color: #b58b91;
+}
+
+.about p {
+  max-width: 570px;
+  margin: 20px auto 0;
+  line-height: 1.9;
+  font-size: 14px;
+}
+
+footer {
+  text-align: center;
+  padding: 45px 20px;
+  background: #fffdf8;
+}
+
+footer p {
+  font-size: 13px;
+}
+
+footer small {
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 800px) {
+  .header {
+    justify-content: center;
+    text-align: center;
+  }
+
+  nav {
+    justify-content: center;
+  }
+
+  .hero {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .hero-content p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .category-grid {
+    grid-template-columns: 1fr;
+  }
+}
