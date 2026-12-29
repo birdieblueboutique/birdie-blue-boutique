@@ -1045,9 +1045,6 @@ function CheckoutPage() {
 }
 
 function OrderConfirmationPage() {
-  const { clearCart } = useCart()
-  useEffect(() => { clearCart() }, [clearCart])
-
   return (
     <PageLayout>
       <main className="checkout-page">
