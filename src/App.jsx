@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Link, useParams, Navigate, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import './App.css'
 
 const collections = [
@@ -90,6 +90,74 @@ const placeholderNames = {
   ],
 }
 
+// EMAIL-ONLY CHECKOUT SETTINGS
+// Add the confirmed Venmo username and QR image path before enabling checkout.
+const VENMO_USERNAME = ''
+const VENMO_QR_IMAGE = ''
+const CHECKOUT_ENABLED = false
+const STANDARD_SHIPPING = 8
+const FREE_SHIPPING_THRESHOLD = 70
+
+const CartContext = createContext(null)
+
+function CartProvider({ children }) {
+  const [items, setItems] = useState(() => {
+    try {
+      return JSON.parse(window.localStorage.getItem('birdie-blue-cart') || '[]')
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    window.localStorage.setItem('birdie-blue-cart', JSON.stringify(items))
+  }, [items])
+
+  const addItem = (product) => {
+    setItems((current) => {
+      const existing = current.find((item) => item.id === product.id)
+      if (existing) {
+        return current.map((item) =>
+          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+        )
+      }
+      return [...current, { ...product, quantity: 1 }]
+    })
+  }
+
+  const updateQuantity = (id, quantity) => {
+    if (quantity < 1) {
+      setItems((current) => current.filter((item) => item.id !== id))
+      return
+    }
+    setItems((current) => current.map((item) =>
+      item.id === id ? { ...item, quantity } : item
+    ))
+  }
+
+  const removeItem = (id) => setItems((current) => current.filter((item) => item.id !== id))
+  const clearCart = () => setItems([])
+  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0)
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING
+  const total = subtotal + shipping
+
+  return (
+    <CartContext.Provider value={{
+      items, addItem, updateQuantity, removeItem, clearCart,
+      itemCount, subtotal, shipping, total
+    }}>
+      {children}
+    </CartContext.Provider>
+  )
+}
+
+function useCart() {
+  const context = useContext(CartContext)
+  if (!context) throw new Error('useCart must be used inside CartProvider')
+  return context
+}
+
 function ScrollToTop() {
   const { pathname } = useLocation()
 
@@ -130,6 +198,7 @@ function Header() {
           <Link to="/#faq">FAQ</Link>
           <Link to="/#policies">Policies</Link>
           <Link to="/#contact">Contact</Link>
+          <Link className="header-cart-link" to="/cart">Cart ({useCart().itemCount})</Link>
         </nav>
       </header>
     </>
@@ -524,29 +593,45 @@ function CollectionPage() {
 
 function ProductPlaceholder({ number, type, category, productName }) {
   const names = placeholderNames[type] || placeholderNames.inventory
-  const collectionName = collections.find(
-    (item) => item.id === category
-  )?.name
+  const collectionName = collections.find((item) => item.id === category)?.name
+  const product = productName && typeof productName === 'object' ? productName : null
+  const displayName = product?.name || productName || names[number - 1]
+  const { addItem } = useCart()
+  const canPurchase = product && Number.isFinite(Number(product.price)) && Number(product.price) > 0
 
   return (
     <div className="destination-product">
       <div className="destination-product-photo">
-        <span>PRODUCT PHOTO COMING SOON</span>
+        <span>{product?.image ? <img src={product.image} alt={displayName} /> : 'PRODUCT PHOTO COMING SOON'}</span>
       </div>
-
       <div className="destination-product-copy">
-        <span className="destination-product-number">
-          {String(number).padStart(2, '0')}
-        </span>
-        <h3>{productName || names[number - 1]}</h3>
-        <p>
-          {type === 'custom'
-            ? 'Custom order information will be available soon.'
-            : `${collectionName} product details coming soon.`}
-        </p>
-        <span className="destination-product-price">
-          {type === 'custom' ? 'CUSTOM DETAILS COMING SOON' : 'PRICE COMING SOON'}
-        </span>
+        <span className="destination-product-number">{String(number).padStart(2, '0')}</span>
+        <h3>{displayName}</h3>
+        <p>{product?.description || (type === 'custom'
+          ? 'Custom order information will be available soon.'
+          : `${collectionName} product details coming soon.`)}</p>
+        {canPurchase ? (
+          <>
+            <span className="destination-product-price">${Number(product.price).toFixed(2)}</span>
+            <button
+              className="add-to-cart-button"
+              type="button"
+              onClick={() => addItem({
+                id: product.id || `${category}-${String(displayName).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+                name: displayName,
+                price: Number(product.price),
+                image: product.image || '',
+                category: collectionName,
+              })}
+            >
+              ADD TO CART
+            </button>
+          </>
+        ) : (
+          <span className="destination-product-price">
+            {type === 'custom' ? 'CUSTOM DETAILS COMING SOON' : 'PRICE COMING SOON'}
+          </span>
+        )}
       </div>
     </div>
   )
@@ -765,11 +850,227 @@ function ContactSection() {
   )
 }
 
+
+function Money({ amount }) {
+  return <>{Number(amount).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</>
+}
+
+function CartPage() {
+  const { items, updateQuantity, removeItem, subtotal, shipping, total } = useCart()
+
+  return (
+    <PageLayout>
+      <main className="checkout-page">
+        <div className="checkout-container">
+          <Link className="destination-back" to="/#collections">← CONTINUE SHOPPING</Link>
+          <div className="checkout-heading">
+            <span className="eyebrow">YOUR LITTLE FINDS</span>
+            <h2>Your Shopping Cart</h2>
+            <p>Take a look at the handmade treasures you've gathered.</p>
+          </div>
+          {items.length === 0 ? (
+            <div className="empty-cart">
+              <h3>Your cart is waiting for something lovely.</h3>
+              <p>Once products and prices are added to the shop, you can collect your favorites here.</p>
+              <Link className="shop-button" to="/#collections">EXPLORE THE SHOP</Link>
+            </div>
+          ) : (
+            <>
+              <div className="cart-list">
+                {items.map((item) => (
+                  <div className="cart-item" key={item.id}>
+                    <div className="cart-item-image">
+                      {item.image ? <img src={item.image} alt={item.name} /> : <span>♡</span>}
+                    </div>
+                    <div className="cart-item-details">
+                      <h3>{item.name}</h3>
+                      <p>{item.category}</p>
+                      <strong><Money amount={item.price} /></strong>
+                      <button className="remove-cart-item" type="button" onClick={() => removeItem(item.id)}>Remove</button>
+                    </div>
+                    <label className="quantity-control">
+                      Quantity
+                      <input
+                        type="number"
+                        min="1"
+                        max="20"
+                        value={item.quantity}
+                        onChange={(event) => updateQuantity(item.id, Math.max(1, Math.min(20, Number(event.target.value) || 1)))}
+                      />
+                    </label>
+                    <strong className="cart-line-total"><Money amount={item.price * item.quantity} /></strong>
+                  </div>
+                ))}
+              </div>
+              <div className="cart-summary">
+                <div><span>Subtotal</span><strong><Money amount={subtotal} /></strong></div>
+                <div><span>Shipping</span><strong>{shipping === 0 ? 'FREE' : <Money amount={shipping} />}</strong></div>
+                <div className="cart-total"><span>Order total</span><strong><Money amount={total} /></strong></div>
+                <p>Standard shipping is $8.00. Orders of $70.00 or more qualify for free standard shipping.</p>
+                <Link className="shop-button" to="/checkout">CONTINUE TO CHECKOUT</Link>
+              </div>
+            </>
+          )}
+        </div>
+      </main>
+    </PageLayout>
+  )
+}
+
+function CheckoutPage() {
+  const { items, subtotal, shipping, total } = useCart()
+  const [billingSame, setBillingSame] = useState(true)
+  const [paymentConfirmed, setPaymentConfirmed] = useState(false)
+  const [orderNumber] = useState(() => `BBB-${Date.now().toString().slice(-8)}`)
+  const paymentDetailsReady = Boolean(VENMO_USERNAME && VENMO_QR_IMAGE)
+  const canSubmit = CHECKOUT_ENABLED && paymentDetailsReady && paymentConfirmed && items.length > 0
+
+  if (items.length === 0) {
+    return <Navigate to="/cart" replace />
+  }
+
+  const orderLines = items.map((item) =>
+    `${item.name} | Qty: ${item.quantity} | Unit: ${Number(item.price).toFixed(2)} | Line: ${(item.price * item.quantity).toFixed(2)}`
+  ).join('\n')
+
+  return (
+    <PageLayout>
+      <main className="checkout-page">
+        <div className="checkout-container">
+          <Link className="destination-back" to="/cart">← BACK TO CART</Link>
+          <div className="checkout-heading">
+            <span className="eyebrow">ALMOST SOMETHING LOVELY</span>
+            <h2>Checkout</h2>
+            <p>Review your order, send your Venmo payment, and share where to send your handmade pieces.</p>
+          </div>
+
+          <div className="checkout-layout">
+            <form className="checkout-form" action="https://formsubmit.co/birdieblueboutique@gmail.com" method="POST">
+              <input type="hidden" name="_subject" value={`Birdie Blue Boutique order ${orderNumber}`} />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_next" value="https://birdieblueboutique.com/order-confirmation" />
+              <input type="hidden" name="Order number" value={orderNumber} />
+              <input type="hidden" name="Order items" value={orderLines} />
+              <input type="hidden" name="Subtotal" value={subtotal.toFixed(2)} />
+              <input type="hidden" name="Shipping" value={shipping.toFixed(2)} />
+              <input type="hidden" name="Order total before any applicable tax" value={total.toFixed(2)} />
+              <input type="text" name="_honey" className="checkout-honeypot" tabIndex="-1" autoComplete="off" />
+
+              <section className="checkout-card">
+                <span className="checkout-step">01</span>
+                <h3>Contact information</h3>
+                <label>Full name<input name="Customer name" type="text" autoComplete="name" required /></label>
+                <label>Email address<input name="Customer email" type="email" autoComplete="email" required /></label>
+                <label>Phone number <span className="optional-label">(optional)</span><input name="Customer phone" type="tel" autoComplete="tel" /></label>
+              </section>
+
+              <section className="checkout-card">
+                <span className="checkout-step">02</span>
+                <h3>Shipping address</h3>
+                <label>Street address<input name="Shipping street address" type="text" autoComplete="shipping address-line1" required /></label>
+                <label>Apartment, suite, etc. <span className="optional-label">(optional)</span><input name="Shipping address line 2" type="text" autoComplete="shipping address-line2" /></label>
+                <div className="checkout-field-row">
+                  <label>City<input name="Shipping city" type="text" autoComplete="shipping address-level2" required /></label>
+                  <label>State<input name="Shipping state" type="text" autoComplete="shipping address-level1" required /></label>
+                  <label>ZIP code<input name="Shipping ZIP" type="text" inputMode="numeric" autoComplete="shipping postal-code" required /></label>
+                </div>
+                <label className="checkout-check-row">
+                  <input type="checkbox" checked={billingSame} onChange={(event) => setBillingSame(event.target.checked)} />
+                  Billing address is the same as shipping
+                </label>
+                {!billingSame && (
+                  <div className="billing-address-fields">
+                    <h4>Billing address</h4>
+                    <label>Street address<input name="Billing street address" type="text" required /></label>
+                    <label>Apartment, suite, etc. <span className="optional-label">(optional)</span><input name="Billing address line 2" type="text" /></label>
+                    <div className="checkout-field-row">
+                      <label>City<input name="Billing city" type="text" required /></label>
+                      <label>State<input name="Billing state" type="text" required /></label>
+                      <label>ZIP code<input name="Billing ZIP" type="text" inputMode="numeric" required /></label>
+                    </div>
+                  </div>
+                )}
+                <input type="hidden" name="Billing address" value={billingSame ? 'Same as shipping address' : 'Separate billing address provided above'} />
+              </section>
+
+              <section className="checkout-card">
+                <span className="checkout-step">03</span>
+                <h3>Venmo payment</h3>
+                {paymentDetailsReady ? (
+                  <div className="venmo-payment-panel">
+                    <p>Send <strong><Money amount={total} /></strong> to Birdie Blue Boutique on Venmo.</p>
+                    <p className="venmo-username">@{VENMO_USERNAME.replace(/^@/, '')}</p>
+                    <img className="venmo-qr-image" src={VENMO_QR_IMAGE} alt="Birdie Blue Boutique Venmo QR code" />
+                    <p>Include order number <strong>{orderNumber}</strong> in the payment note so we can match your payment to your order.</p>
+                    <a className="venmo-open-link" href={`https://venmo.com/u/${VENMO_USERNAME.replace(/^@/, '')}`} target="_blank" rel="noreferrer">OPEN VENMO PROFILE</a>
+                  </div>
+                ) : (
+                  <div className="venmo-placeholder">
+                    <strong>Venmo payment details are being prepared.</strong>
+                    <p>Your Venmo username and QR code will appear here once the business profile is ready. Checkout is not active yet.</p>
+                  </div>
+                )}
+                <label>Venmo username you paid from<input name="Customer Venmo username" type="text" placeholder="@your-username" required /></label>
+                <label>Payment note or reference <span className="optional-label">(optional)</span><input name="Venmo payment note" type="text" placeholder={orderNumber} /></label>
+                <label className="checkout-check-row">
+                  <input type="checkbox" checked={paymentConfirmed} onChange={(event) => setPaymentConfirmed(event.target.checked)} disabled={!paymentDetailsReady} required />
+                  I have sent the payment shown above. I understand the order is pending verification.
+                </label>
+              </section>
+
+              <p className="checkout-privacy-note">Your information is used to process and fulfill this order. Please do not enter any bank, card, or account passwords here.</p>
+              <button className="checkout-submit-button" type="submit" disabled={!canSubmit}>SUBMIT ORDER</button>
+              {!CHECKOUT_ENABLED && <p className="checkout-disabled-note">Order submission is disabled while we finish Venmo, tax, and checkout setup. No orders can be placed yet.</p>}
+            </form>
+
+            <aside className="checkout-order-summary">
+              <h3>Your order</h3>
+              {items.map((item) => (
+                <div className="checkout-summary-item" key={item.id}>
+                  <span>{item.name} × {item.quantity}</span>
+                  <strong><Money amount={item.price * item.quantity} /></strong>
+                </div>
+              ))}
+              <div><span>Subtotal</span><strong><Money amount={subtotal} /></strong></div>
+              <div><span>Standard shipping</span><strong>{shipping === 0 ? 'FREE' : <Money amount={shipping} />}</strong></div>
+              <div className="checkout-summary-total"><span>Total before any applicable tax</span><strong><Money amount={total} /></strong></div>
+              <p>Free standard shipping on orders of $70.00 or more.</p>
+              <p className="checkout-tax-note">Applicable sales tax is not calculated in this checkout preview. We will configure tax handling before accepting orders.</p>
+            </aside>
+          </div>
+        </div>
+      </main>
+    </PageLayout>
+  )
+}
+
+function OrderConfirmationPage() {
+  const { clearCart } = useCart()
+  useEffect(() => { clearCart() }, [clearCart])
+
+  return (
+    <PageLayout>
+      <main className="checkout-page">
+        <div className="order-confirmation">
+          <span className="eyebrow">THANK YOU FOR SHOPPING SMALL</span>
+          <h2>Your order details have been submitted.</h2>
+          <p>We'll review your order and verify the Venmo payment before beginning fulfillment. A submission confirmation does not mean payment has been verified.</p>
+          <Link className="shop-button" to="/">BACK TO THE SHOP</Link>
+        </div>
+      </main>
+    </PageLayout>
+  )
+}
+
 function App() {
   return (
-    <BrowserRouter>
+    <CartProvider>
+      <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
         <Route
           path="/collections/:categorySlug"
           element={<CollectionPage />}
@@ -780,7 +1081,8 @@ function App() {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </BrowserRouter>
+      </BrowserRouter>
+    </CartProvider>
   )
 }
 
