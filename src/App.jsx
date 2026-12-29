@@ -1,12 +1,9 @@
-
 import { BrowserRouter, Routes, Route, Link, useParams, Navigate, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import './App.css'
 
-const BUSINESS_EMAIL = 'birdieblueboutique@gmail.com'
-
 const collections = [
-  {
+{
     id: 'needle-felt',
     number: '01',
     name: 'Needle Felt',
@@ -20,11 +17,11 @@ const collections = [
     beginner: 'Just getting started? Simple shapes and beginner-friendly projects are a wonderful way to learn how wool behaves and how small details come together.',
     experienced: 'For experienced makers, explore more detailed figures, layered colors, miniature scenes, expressive faces, and carefully finished creations.',
     projects: 'Imagine tiny animals, ornaments, seasonal decorations, miniature gifts, characters, and sweet keepsakes.',
-    supplies: 'Handmade felted hoop designs, wool textures, and custom details shaped around your inspiration.',
+    offerings: 'Handmade felted hoops and custom wool creations made with care.',
     art: 'Little things,',
     artCaption: 'made by hand.',
   },
-  {
+{
     id: 'embroidery',
     number: '02',
     name: 'Embroidery',
@@ -35,14 +32,14 @@ const collections = [
     tagline: 'For the love of every little stitch.',
     intro: 'A cozy corner for personalized embroidery, from thoughtful bag tags and apparel to custom stitched details.',
     longDescription: 'Embroidery is a lovely way to turn simple fabric and thread into something personal. Whether you are learning your first stitches or have been creating for years, this collection is meant to make room for inspiration at every stage.',
-    beginner: 'New to embroidery? Start with simple designs, a few basic stitches, and the supplies that help you feel comfortable learning at your own pace.',
+    beginner: 'New to embroidery? Start with simple designs, a few basic stitches, and simple projects that help you build confidence at your own pace.',
     experienced: 'For longtime stitchers, explore ideas for more detailed designs, thoughtful color combinations, decorative techniques, and finishing touches.',
     projects: 'Think personalized gifts, decorative hoops, clothing details, keepsakes, seasonal designs, and small pieces made with meaning.',
-    supplies: 'Personalized bag tags, embroidered apparel, custom lettering, and simple stitched designs.',
+    offerings: 'Personalized bag tags, apparel, and custom stitched designs.',
     art: 'Made with patience.',
     artCaption: 'One stitch at a time.',
   },
-  {
+{
     id: 'needlepoint',
     number: '03',
     name: 'Needlepoint',
@@ -56,60 +53,26 @@ const collections = [
     beginner: 'New to needlepoint? A straightforward canvas and a few essential tools can make the first project feel approachable and enjoyable.',
     experienced: 'For seasoned stitchers, explore ideas involving more intricate canvas designs, varied fibers, decorative stitches, and thoughtful finishing.',
     projects: 'Picture pillows, ornaments, framed pieces, accessories, seasonal decorations, and meaningful handmade gifts.',
-    supplies: 'Original hand painted canvas designs in a variety of thoughtful themes and styles.',
+    offerings: 'Hand painted canvases and embroidered needlepoint canvas bags.',
     art: 'Stitch a little beauty.',
     artCaption: 'Make something timeless.',
-  },
+  }
 ]
 
 const shopOptions = {
   'needle-felt': [
-    {
-      id: 'needle-felt-handmade-felted-hoops',
-      name: 'Handmade Felted Hoops',
-      description: 'One-of-a-kind felted art, made by hand.',
-      type: 'inventory',
-      intro: 'Explore handmade felted hoop art, each piece carefully shaped from wool and created with its own personality.',
-    },
-    {
-      id: 'needle-felt-custom-hoops',
-      name: 'Custom Hoops',
-      description: 'A felted hoop designed around your idea.',
-      type: 'custom',
-      intro: 'Dreaming of a special felted hoop? Share your design inspiration and a few details to begin planning a one-of-a-kind piece.',
-    },
+    { id: 'needle-felt-handmade-felted-hoops', name: 'Handmade Felted Hoops', description: 'One-of-a-kind felted art, made by hand.', type: 'inventory', intro: 'Explore handmade felted hoop art, each piece carefully shaped from wool and created with its own personality.', products: ['Floral Felted Hoops', 'Animal Felted Hoops', 'Seasonal Felted Hoops', 'Decorative Felted Hoops'] },
+    { id: 'needle-felt-custom-hoops', name: 'Custom Hoops', description: 'A felted hoop designed around your idea.', type: 'custom', intro: 'Dreaming of a special felted hoop? Share your design inspiration and a few details to begin planning a one-of-a-kind piece.' },
   ],
   embroidery: [
-    {
-      id: 'embroidery-bag-tags',
-      name: 'Bag Tags',
-      description: 'Personalized details for your favorite bags.',
-      type: 'inventory',
-      intro: 'Browse embroidered bag tags and thoughtful personalized details to make your everyday bags feel a little more like you.',
-    },
-    {
-      id: 'embroidery-apparel',
-      name: 'Apparel',
-      description: 'A little stitch of personality to wear.',
-      type: 'inventory',
-      intro: 'Discover embroidered details for clothing, from simple personal touches to sweet designs made to wear.',
-    },
-    {
-      id: 'embroidery-custom',
-      name: 'Custom',
-      description: 'Personalized embroidery made just for you.',
-      type: 'custom',
-      intro: 'Choose an item, a font, and an optional simple image. Add your notes so we can understand the little details that make your idea yours.',
-    },
+    { id: 'embroidery-bag-tags', name: 'Bag Tags', description: 'Personalized details for your favorite bags.', type: 'inventory', intro: 'Browse embroidered bag tags and thoughtful personalized details to make your everyday bags feel a little more like you.', products: ['Name Bag Tags', 'Initial Bag Tags', 'Monogram Bag Tags', 'Custom Design Bag Tags'] },
+    { id: 'embroidery-apparel', name: 'Apparel', description: 'A little stitch of personality to wear.', type: 'inventory', intro: 'Discover embroidered details for clothing, from simple personal touches to sweet designs made to wear.', products: ['Embroidered Shirts', 'Embroidered Sweatshirts', 'Embroidered Hats', 'Personalized Apparel'] },
+    { id: 'embroidery-custom', name: 'Custom', description: 'Personalized embroidery made just for you.', type: 'custom', intro: 'Choose an item, a font, and an optional simple image. Add your notes so we can understand the little details that make your idea yours.' },
   ],
   needlepoint: [
-    {
-      id: 'needlepoint-hand-painted-canvas',
-      name: 'Hand Painted Canvas',
-      description: 'Original canvas designs, painted with care.',
-      type: 'inventory',
-      intro: 'Explore hand painted needlepoint canvases made to inspire your next slow, lovely stitching project.',
-    },
+    { id: 'needlepoint-hand-painted-canvas', name: 'Hand Painted Canvas', description: 'Original canvas designs, painted with care.', type: 'inventory', intro: 'Explore hand painted needlepoint canvases made to inspire your next slow, lovely stitching project.', products: ['Floral Canvas Designs', 'Seasonal Canvas Designs', 'Personalized Canvas Designs', 'Custom Canvas Designs'] },
+    { id: 'needlepoint-canvas-bags', name: 'Embroidered Needlepoint Canvas Bags', description: 'Beautiful canvas bags with thoughtful embroidered details.', type: 'inventory', intro: 'Discover needlepoint canvas bags finished with beautiful embroidered details.', products: ['Everyday Canvas Bags', 'Personalized Canvas Bags', 'Floral Canvas Bags', 'Custom Canvas Bags'] },
+    { id: 'needlepoint-custom-canvas-bag', name: 'Custom Needlepoint Canvas Bag', description: 'Create a personalized canvas bag with your own words or design.', type: 'custom', intro: 'Choose the details for a one-of-a-kind needlepoint canvas bag made just for you.' },
   ],
 }
 
@@ -125,44 +88,14 @@ const placeholderNames = {
     'Made with Meaning',
     'Your Custom Creation',
   ],
-  supplies: [
-    'Creative Essentials',
-    'Little Details',
-    'Project Favorites',
-    'More to Explore',
-  ],
 }
 
 function ScrollToTop() {
-  const { pathname, hash } = useLocation()
+  const { pathname } = useLocation()
 
   useEffect(() => {
-    let attempts = 0
-    let frameId
-
-    const scrollToLocation = () => {
-      if (hash) {
-        const target = document.getElementById(decodeURIComponent(hash.slice(1)))
-
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          return
-        }
-
-        attempts += 1
-        if (attempts < 20) {
-          frameId = requestAnimationFrame(scrollToLocation)
-          return
-        }
-      }
-
-      window.scrollTo({ top: 0, behavior: 'instant' })
-    }
-
-    frameId = requestAnimationFrame(scrollToLocation)
-
-    return () => cancelAnimationFrame(frameId)
-  }, [pathname, hash])
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname])
 
   return null
 }
@@ -171,7 +104,7 @@ function Header() {
   return (
     <>
       <div className="announcement">
-        A LITTLE CREATIVITY, A LITTLE VINTAGE CHARM
+        HANDMADE CRAFTS TO MAKE YOUR DAY
       </div>
 
       <header className="header">
@@ -222,7 +155,7 @@ function Footer() {
         <Link to="/#contact">Contact</Link>
       </div>
 
-      <small>Social links coming soon.</small>
+      <small>Instagram: @birdieblueboutique</small>
       <small>&copy; {new Date().getFullYear()} Birdie Blue Boutique</small>
     </footer>
   )
@@ -237,6 +170,10 @@ function PageLayout({ children }) {
       <Footer />
     </div>
   )
+}
+
+function BackToTop() {
+  return <div className="back-to-top-wrap"><button className="back-to-top" type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑ Back to top</button></div>
 }
 
 function SectionHeading({ eyebrow, title, description }) {
@@ -257,12 +194,10 @@ function HomePage() {
           <div className="hero-content">
             <span className="eyebrow">WELCOME TO OUR LITTLE SHOP</span>
             <h2>
-              Create something<em> beautiful.</em>
+              Discover passionate handcrafted creations and gifts.
             </h2>
             <p>
-              A charming little corner for creative souls. Discover handcrafted
-              gifts, thoughtfully curated supplies, and inspiration for your
-              next project.
+              Thoughtful handmade pieces, personalized gifts, and one-of-a-kind creations made with care.
             </p>
             <Link className="shop-button" to="/#collections">
               EXPLORE THE SHOP
@@ -300,6 +235,7 @@ function HomePage() {
               </Link>
             ))}
           </div>
+          <BackToTop />
         </section>
 
         <section className="welcome-section">
@@ -328,47 +264,25 @@ function HomePage() {
                 <h2>{item.title}</h2>
                 <h3>{item.tagline}</h3>
                 <p>{item.intro}</p>
-                <Link className="text-link" to={`/collections/${item.id}`}>
+                <Link
+                  className="text-link"
+                  to={`/collections/${item.id}`}
+                >
                   EXPLORE {item.name.toUpperCase()} →
                 </Link>
               </div>
 
               <div className="shop-section-art">
-                <span>{['✿', '❀', '✽'][Number(item.number) - 1]}</span>
+                <span>{['✿', '❀', '✽', '❁'][Number(item.number) - 1]}</span>
                 <h3>{item.art}</h3>
                 <p>{item.artCaption}</p>
               </div>
             </div>
 
             <SubcategoryCards category={item.id} />
+            <BackToTop />
           </section>
         ))}
-
-        <section className="featured" id="featured">
-          <SectionHeading
-            eyebrow="A FEW THINGS WE LOVE"
-            title="Featured Finds"
-            description="A special place for our favorite products and new arrivals."
-          />
-
-          <div className="featured-grid">
-            <div className="featured-card">
-              <span>✿</span>
-              <h3>Embroidery Favorites</h3>
-              <p>Lovely supplies for your next stitching project.</p>
-            </div>
-            <div className="featured-card">
-              <span>❀</span>
-              <h3>Needle Felt Favorites</h3>
-              <p>Little tools and treasures for woolly creations.</p>
-            </div>
-            <div className="featured-card">
-              <span>✽</span>
-              <h3>Needlepoint Favorites</h3>
-              <p>Beautiful canvases, threads, and stitching essentials.</p>
-            </div>
-          </div>
-        </section>
 
         <section className="about" id="about">
           <img
@@ -380,43 +294,17 @@ function HomePage() {
             <span className="eyebrow">THE HEART BEHIND THE BLUEBIRD</span>
             <h2>A little story behind the bluebird.</h2>
 
-            <p>
-              Sometimes, finding your purpose means finding your way back to
-              something you have always loved.
-            </p>
-            <p>
-              After years of searching, exploring different paths, and
-              wondering where creativity fit into my life, I began to
-              rediscover the joy of making things with my hands. I realized
-              that creativity had been there all along. It was a gift from God,
-              one I wanted to embrace and share.
-            </p>
-            <p>
-              The bluebird holds a special place in this story. On the morning
-              of my wedding, a bluebird appeared, becoming a little reminder of
-              beauty, hope, and the unexpected moments that make life special.
-            </p>
-            <p>
-              Birdie Blue Boutique was created from that love of creativity
-              and those little moments of inspiration.
-            </p>
-            <p>
-              My hope is for this shop to feel like a little craft store tucked
-              away in a cozy corner of the world — a slow morning at home,
-              birds outside the window, and something lovely waiting to be
-              made.
-            </p>
-            <p>
-              A home for the hobbyist, filled with handcrafted gifts and
-              thoughtfully curated supplies.
-            </p>
-            <p>
-              <strong>Welcome to Birdie Blue Boutique.</strong>
-            </p>
+            <p>Birdie Blue Boutique grew from a love of making things by hand and rediscovering creativity as a gift from God.</p>
+            <p>A bluebird appeared on the morning of my wedding, becoming a sweet reminder of beauty, hope, and the little moments that make life special.</p>
+            <p>My hope is for this shop to feel like a cozy corner of the world — a slow morning, birds outside the window, and something lovely waiting to be made.</p>
+            <p>A home for handmade gifts, thoughtful details, and creative inspiration.</p>
+            <p><strong>“He has filled them with skill to do all kinds of work...” — Exodus 35:35</strong></p>
+            <p><strong>Welcome to Birdie Blue Boutique.</strong></p>
             <Link className="text-link" to="/#collections">
               FIND YOUR LITTLE CORNER OF THE SHOP →
             </Link>
           </div>
+          <BackToTop />
         </section>
 
         <section className="featured" id="faq">
@@ -429,19 +317,13 @@ function HomePage() {
           <div className="featured-grid">
             <div className="featured-card">
               <span>❀</span>
-              <h3>Do you offer custom orders?</h3>
-              <p>
-                Yes! Visit our Custom section under Needle Felt or Embroidery
-                to share your idea and request a personalized creation.
-              </p>
+              <h3>How do custom orders work?</h3>
+              <p>Choose a custom option, share your preferences, and we'll confirm the design, price, and timeline before work begins.</p>
             </div>
             <div className="featured-card">
               <span>✿</span>
-              <h3>Will you sell craft supplies?</h3>
-              <p>
-                Absolutely! The shop is being built around handmade treasures
-                and thoughtfully curated supplies for creative hobbies.
-              </p>
+              <h3>Can I request a product idea?</h3>
+              <p>Absolutely. Send us your ideas for new handmade products through the contact section.</p>
             </div>
             <div className="featured-card">
               <span>✽</span>
@@ -462,6 +344,7 @@ function HomePage() {
               </p>
             </div>
           </div>
+          <BackToTop />
         </section>
 
         <section className="featured" id="policies">
@@ -516,6 +399,7 @@ function HomePage() {
               </p>
             </div>
           </div>
+          <BackToTop />
         </section>
 
         <ContactSection />
@@ -541,6 +425,7 @@ function SubcategoryCards({ category }) {
           <div className="subcategory-copy">
             <h3>{item.name}</h3>
             <p>{item.description}</p>
+            {item.products && <ul className="subcategory-products">{item.products.map((product) => <li key={product}>{product}</li>)}</ul>}
             <span className="subcategory-link">EXPLORE →</span>
           </div>
         </Link>
@@ -554,7 +439,7 @@ function CollectionGuidance({ collection }) {
     { title: 'A Lovely Place to Begin', text: collection.beginner },
     { title: 'For the Experienced Maker', text: collection.experienced },
     { title: 'What Could You Create?', text: collection.projects },
-    { title: 'What You May Find Here', text: collection.supplies },
+    { title: 'Our Handmade Collection', text: collection.offerings },
   ]
 
   return (
@@ -602,7 +487,7 @@ function CollectionPage() {
             </div>
 
             <div className="shop-section-art">
-              <span>{['✿', '❀', '✽'][Number(collection.number) - 1]}</span>
+              <span>{['✿', '❀', '✽', '❁'][Number(collection.number) - 1]}</span>
               <h3>{collection.art}</h3>
               <p>{collection.artCaption}</p>
             </div>
@@ -619,6 +504,7 @@ function CollectionPage() {
         </section>
 
         <CollectionGuidance collection={collection} />
+        <BackToTop />
 
         <section className="welcome-section">
           <span className="eyebrow">MADE FOR CREATIVE DAYS</span>
@@ -636,8 +522,8 @@ function CollectionPage() {
   )
 }
 
-function ProductPlaceholder({ number, type, category }) {
-  const names = placeholderNames[type]
+function ProductPlaceholder({ number, type, category, productName }) {
+  const names = placeholderNames[type] || placeholderNames.inventory
   const collectionName = collections.find(
     (item) => item.id === category
   )?.name
@@ -652,7 +538,7 @@ function ProductPlaceholder({ number, type, category }) {
         <span className="destination-product-number">
           {String(number).padStart(2, '0')}
         </span>
-        <h3>{names[number - 1]}</h3>
+        <h3>{productName || names[number - 1]}</h3>
         <p>
           {type === 'custom'
             ? 'Custom order information will be available soon.'
@@ -684,7 +570,7 @@ function SubcategoryPage() {
     ? 'Made Just for You'
     : item.type === 'inventory'
       ? 'Handcrafted Treasures'
-      : 'Gather Your Supplies'
+      : 'Handcrafted Favorites'
 
   return (
     <PageLayout>
@@ -714,17 +600,13 @@ function SubcategoryPage() {
               <CustomOrderForm category={categorySlug} />
             ) : (
               <div className="destination-product-grid">
-                {Array.from({ length: 4 }, (_, index) => (
-                  <ProductPlaceholder
-                    key={`${item.id}-${index}`}
-                    number={index + 1}
-                    type={item.type}
-                    category={categorySlug}
-                  />
+                {(item.products || ['Personalized Designs', 'Classic Favorites', 'Seasonal Creations', 'Custom Details']).map((product, index) => (
+                  <ProductPlaceholder key={`${item.id}-${index}`} number={index + 1} type={item.type} category={categorySlug} productName={product} />
                 ))}
               </div>
             )}
 
+            <BackToTop />
             <div className="destination-footer">
               <p>Something else in mind? We'd love to help you find it.</p>
               <Link to="/#contact" className="text-link">
@@ -740,198 +622,55 @@ function SubcategoryPage() {
 
 function CustomOrderForm({ category }) {
   const isFelt = category === 'needle-felt'
-
+  const isNeedlepointBag = category === 'needlepoint'
   const sections = isFelt
     ? [
-        {
-          id: 'design',
-          label: 'Design inspiration',
-          options: ['Image', 'Names', 'Phrase'],
-          hint: 'Describe the image, name, or phrase you have in mind.',
-        },
-        {
-          id: 'shape',
-          label: 'Size and shape',
-          options: ['Square', 'Round'],
-          hint: 'Share a preferred size or any shape details.',
-        },
-        {
-          id: 'background',
-          label: 'Background color and style',
-          options: ['Solid color', 'Stripes', 'Polka dots', 'Floral', 'Checkerboard', 'Other pattern'],
-          hint: 'Tell us the colors or pattern details you would love.',
-        },
+        { id: 'hoop-size', label: 'Hoop size', options: ['Small', 'Medium', 'Large'], hint: 'Share any size preferences or dimensions.' },
+        { id: 'design-type', label: 'Design style', options: ['Silhouette (pet, person, simple profile)', 'Portrait (photo of a pet or person)', 'Names or lettering', 'Phrase or quote', 'Other'], hint: 'Describe your subject and attach or share a reference photo when we connect uploads.' },
+        { id: 'background', label: 'Background color and style', options: ['Solid color', 'Stripes', 'Polka dots', 'Floral', 'Checkerboard', 'Other pattern'], hint: 'Tell us the colors or pattern details you would love.' },
       ]
-    : [
-        {
-          id: 'item',
-          label: 'What would you like embroidered?',
-          options: ['Shirt', 'Hat', 'Pants', 'Towels', 'Bag Tag', 'Scrapbook', 'Other'],
-          hint: 'Include the item type, color, placement, and any sizing details.',
-        },
-        {
-          id: 'font',
-          label: 'Font style',
-          options: ['Sweet Script', 'Simple Serif', 'Soft Rounded', 'Playful Print', 'Classic Block', 'Choose for me'],
-          hint: 'Describe the lettering style or share a font preference.',
-        },
-        {
-          id: 'image',
-          label: 'Simple embroidery image',
-          options: ['None', 'Flower', 'Heart', 'Butterfly', 'Star', 'Bow', 'Leaf', 'Smiley Face', 'Small Animal', 'Other simple design'],
-          hint: 'Describe the image, placement, or any changes you would like.',
-        },
+    : isNeedlepointBag
+      ? [
+          { id: 'font', label: 'Font style', options: ['Sweet Script', 'Simple Serif', 'Soft Rounded', 'Playful Print', 'Classic Block', 'Choose for me'], hint: 'Tell us the lettering style you prefer.' },
+          { id: 'words', label: 'Words or personalization', options: ['Name', 'Initials', 'Short phrase', 'No wording', 'Other'], hint: 'Enter the exact spelling, wording, and capitalization.' },
+          { id: 'image', label: 'Image or design', options: ['None', 'Flower', 'Heart', 'Bow', 'Butterfly', 'Pet or animal', 'Other simple design'], hint: 'Describe the image, colors, and placement.' },
+          { id: 'bag-color', label: 'Canvas bag color', options: ['Ivory', 'Natural', 'Blue', 'Pink', 'Other'], hint: 'Share your preferred bag color.' },
+        ]
+      : [
+        { id: 'item', label: 'What would you like embroidered?', options: ['Shirt', 'Hat', 'Pants', 'Towels', 'Bag Tag', 'Scrapbook', 'Other'], hint: 'Include the item type, color, placement, and any sizing details.' },
+        { id: 'font', label: 'Font style', options: ['Sweet Script', 'Simple Serif', 'Soft Rounded', 'Playful Print', 'Classic Block', 'Choose for me'], hint: 'Choose a style above; the options are previewed in their matching typefaces below.' },
+        { id: 'image', label: 'Simple embroidery image', options: ['None', 'Flower', 'Heart', 'Butterfly', 'Star', 'Bow', 'Leaf', 'Smiley Face', 'Small Animal', 'Other simple design'], hint: 'Describe the image, placement, or any changes you would like.' },
       ]
-
-  const formTitle = isFelt
-    ? 'Custom Felted Hoop Request'
-    : 'Custom Embroidery Request'
 
   return (
     <section className="custom-order-panel">
       <div className="custom-order-heading">
         <span className="eyebrow">LET'S MAKE SOMETHING PERSONAL</span>
-        <h3>{isFelt ? 'Design Your Custom Felted Hoop' : 'Plan Your Custom Embroidery'}</h3>
-        <p>
-          {isFelt
-            ? 'Choose the details that will help bring your felted hoop idea to life.'
-            : 'Choose a few starting details for your embroidered piece. Simple designs work best for our basic embroidery-machine setup.'}
-        </p>
+        <h3>{isFelt ? 'Design Your Custom Felted Hoop' : isNeedlepointBag ? 'Design Your Custom Needlepoint Canvas Bag' : 'Plan Your Custom Embroidery'}</h3>
+        <p>{isFelt ? 'Choose the details that will help bring your felted hoop idea to life.' : isNeedlepointBag ? 'Choose your bag, lettering, and design details.' : 'Choose a few starting details for your embroidered piece. Simple designs work best for our embroidery setup.'}</p>
       </div>
-
-      <form
-        className="custom-order-form"
-        action={`https://formsubmit.co/${BUSINESS_EMAIL}`}
-        method="POST"
-        encType="multipart/form-data"
-      >
-        <input type="hidden" name="_subject" value={`New ${formTitle} - Birdie Blue Boutique`} />
-        <input type="hidden" name="_template" value="table" />
-        <input
-          type="hidden"
-          name="_autoresponse"
-          value="Thank you for reaching out to Birdie Blue Boutique! We received your custom order inquiry and are so glad you shared your idea with us. We will review your details and get back to you as soon as we can. Please remember that this is an inquiry, not a confirmed order. We will confirm pricing and timing with you before beginning your creation. With love, Birdie Blue Boutique."
-        />
-
-        <input
-          type="text"
-          name="_honey"
-          tabIndex="-1"
-          autoComplete="off"
-          aria-hidden="true"
-          style={{ display: 'none' }}
-        />
-
-        <div className="custom-order-fields">
-          <div className="custom-order-field">
-            <label htmlFor={`custom-${category}-name`}>
-              <span className="custom-field-number">01</span>
-              Your name *
+      <div className="custom-order-fields">
+        {sections.map((section, index) => (
+          <div className="custom-order-field" key={section.id}>
+            <label htmlFor={`custom-${category}-${section.id}`}>
+              <span className="custom-field-number">0{index + 1}</span>
+              {section.label}
             </label>
-            <input
-              id={`custom-${category}-name`}
-              type="text"
-              name="Customer name"
-              placeholder="Your first and last name"
-              autoComplete="name"
-              required
-            />
+            <select className={section.id === 'font' ? 'font-preview-select' : ''} id={`custom-${category}-${section.id}`} defaultValue="">
+              <option value="" disabled>Choose an option</option>
+              {section.options.map((option, optionIndex) => <option className={section.id === 'font' ? `font-choice font-choice-${optionIndex}` : ''} key={option}>{option}</option>)}
+            </select>
+            <textarea rows="2" placeholder={section.hint} aria-label={`${section.label} extra details`} />
           </div>
-
-          <div className="custom-order-field">
-            <label htmlFor={`custom-${category}-email`}>
-              <span className="custom-field-number">02</span>
-              Your email address *
-            </label>
-            <input
-              id={`custom-${category}-email`}
-              type="email"
-              name="email"
-              placeholder="you@example.com"
-              autoComplete="email"
-              required
-            />
-          </div>
-
-          {sections.map((section, index) => (
-            <div className="custom-order-field" key={section.id}>
-              <label htmlFor={`custom-${category}-${section.id}`}>
-                <span className="custom-field-number">
-                  {String(index + 3).padStart(2, '0')}
-                </span>
-                {section.label} *
-              </label>
-
-              <select
-                id={`custom-${category}-${section.id}`}
-                name={section.label}
-                defaultValue=""
-                required
-              >
-                <option value="" disabled>
-                  Choose an option
-                </option>
-                {section.options.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-
-              <textarea
-                rows="2"
-                name={`${section.label} additional details`}
-                placeholder={section.hint}
-                aria-label={`${section.label} extra details`}
-              />
-            </div>
-          ))}
-        </div>
-
-        <div className="custom-order-extra">
-          <label htmlFor={`custom-${category}-notes`}>
-            Anything else you'd like us to know?
-          </label>
-          <textarea
-            id={`custom-${category}-notes`}
-            name="Additional notes"
-            rows="4"
-            placeholder="Share any other ideas, colors, measurements, or special details..."
-          />
-        </div>
-
-        <div className="custom-order-extra">
-          <label htmlFor={`custom-${category}-photo`}>
-            Add a reference photo (optional)
-          </label>
-          <p>
-            Have an inspiration photo, color palette, or example? Attach it
-            here. Please upload an image no larger than 10 MB.
-          </p>
-          <input
-            id={`custom-${category}-photo`}
-            type="file"
-            name="Reference photo"
-            accept="image/png,image/jpeg,image/webp"
-          />
-        </div>
-
-        <div className="custom-order-notice">
-          <strong>A little note before you send:</strong> This form sends a
-          custom-order inquiry, not a paid order. We'll review your idea and
-          contact you to confirm the design, price, and estimated timeline
-          before any work begins.
-        </div>
-
-        <button type="submit" className="shop-button">
-          SEND MY CUSTOM REQUEST
-        </button>
-
-        <p className="contact-note">
-          Your request will be sent to Birdie Blue Boutique. We look forward
-          to seeing what you have in mind!
-        </p>
-      </form>
+        ))}
+      </div>
+      <div className="custom-order-extra">
+        <label htmlFor={`custom-${category}-notes`}>Anything else you'd like us to know?</label>
+        <textarea id={`custom-${category}-notes`} rows="4" placeholder="Share any other ideas, colors, or special details..." />
+      </div>
+      <div className="custom-order-notice">
+        <strong>Just a preview for now.</strong> Your selections are not submitted or saved. We'll connect the inquiry process later, without adding checkout or payment features yet.
+      </div>
     </section>
   )
 }
@@ -943,76 +682,42 @@ function ContactSection() {
         <div className="contact-heading">
           <span className="eyebrow">WE'D LOVE TO HEAR FROM YOU</span>
           <h2>Come say hello.</h2>
-          <p>
-            Have a question, an idea for a custom creation, or just want to
-            share what you're making? We'd love to hear from you.
-          </p>
+          <p>Have a question, an idea for a new handmade product, or a custom creation in mind? We'd love to hear from you.</p>
         </div>
 
         <div className="contact-grid">
           <div className="contact-card">
             <h3>A Little Note From You</h3>
-            <p>
-              Whether you're curious about a product, interested in a custom
-              order, or simply want to say hello, this is the place to start.
-            </p>
+            <p>Questions, custom ideas, or suggestions for new handmade products are always welcome.</p>
 
-            <form
-              className="contact-form"
-              action={`https://formsubmit.co/${BUSINESS_EMAIL}`}
-              method="POST"
-            >
-              <input type="hidden" name="_subject" value="New Website Message - Birdie Blue Boutique" />
+            <form className="contact-form" action="https://formsubmit.co/birdieblueboutique@gmail.com" method="POST">
+              <input type="hidden" name="_subject" value="New message from Birdie Blue Boutique" />
               <input type="hidden" name="_template" value="table" />
-              <input
-                type="text"
-                name="_honey"
-                tabIndex="-1"
-                autoComplete="off"
-                aria-hidden="true"
-                style={{ display: 'none' }}
-              />
-
               <label>
-                Your Name *
-                <input
-                  type="text"
-                  name="Customer name"
-                  placeholder="Your name"
-                  autoComplete="name"
-                  required
-                />
+                Your Name
+                <input type="text" name="name" placeholder="Your name" required />
               </label>
 
               <label>
-                Your Email *
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  required
-                />
+                Your Email
+                <input type="email" name="email" placeholder="you@example.com" required />
               </label>
 
               <label>
                 What Can We Help With?
-                <select name="Topic" defaultValue="">
+                <select name="topic" defaultValue="" required>
                   <option value="" disabled>Choose a topic</option>
                   <option>Product Question</option>
                   <option>Custom Order</option>
+                  <option>New Handmade Product Idea</option>
                   <option>Shipping Question</option>
                   <option>Something Else</option>
                 </select>
               </label>
 
               <label>
-                Your Message *
-                <textarea
-                  name="Message"
-                  placeholder="Write us a little note..."
-                  required
-                />
+                Your Message
+                <textarea name="message" placeholder="Write us a little note..." required />
               </label>
 
               <button type="submit">
@@ -1021,7 +726,7 @@ function ContactSection() {
             </form>
 
             <p className="contact-note">
-              Messages are sent directly to Birdie Blue Boutique.
+              We'd love to hear from you.
             </p>
           </div>
 
@@ -1042,7 +747,7 @@ function ContactSection() {
                 Follow along for little creative moments, new shop arrivals,
                 handmade treasures, and inspiration.
               </p>
-              <span className="contact-detail">SOCIAL LINKS COMING SOON</span>
+              <a className="contact-detail" href="https://www.instagram.com/birdieblueboutique/" target="_blank" rel="noreferrer">@BIRDIEBLUEBOUTIQUE</a>
             </div>
 
             <div style={{ marginTop: '35px' }}>
@@ -1054,6 +759,7 @@ function ContactSection() {
             </div>
           </div>
         </div>
+        <BackToTop />
       </div>
     </section>
   )
@@ -1062,7 +768,6 @@ function ContactSection() {
 function App() {
   return (
     <BrowserRouter>
-      <ScrollToTop />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route
